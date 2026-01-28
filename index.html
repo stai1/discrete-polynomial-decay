@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Discrete Quadratic Decay</title>
+  <title>Discrete Polynomial Decay</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     * {
@@ -29,39 +29,47 @@
       <label for="decay-length">Decay length (n)</label>
       <input type="number" id="decay-length" min="0" step="any" value="2">
     </div>
+    <div>
+      <label for="exponent">Exponent (k)</label>
+      <input type="number" id="exponent" min="0" step="0.1" value="2">
+    </div>
   </div>
 
   <script>
     /**
-     * Decay over a single step of size 1 for a quadratic decay of length n from a value of 1 to 0.
+     * Decay over a single step of size 1 for a polynomial decay of length n, exponent k from a value of 1 to 0.
      */
-    function decay(value, n) {
+    function decay(value, n, k) {
       if(value <= 0) {
         return 0;
       }
-      const next = Math.sqrt(value) - 1/n;
-      return next > 0 ? next * next : 0;
+      const next = value ** (1/k) - 1/n;
+      return next > 0 ? next**k : 0;
     }
 
-    function generateData(n) {
+    function generateData(n, k) {
       const data = [{ x: 0, y: 1 }];
       let value = 1;
       const count = Math.ceil(n);
       for (let x = 1; x <= count; x++) {
-        value = decay(value, n);
+        value = decay(value, n, k);
         data.push({ x: x, y: value });
       }
       return data;
     }
 
     const decayLengthInput = document.getElementById('decay-length');
+    const exponentInput = document.getElementById('exponent');
     const ctx = document.getElementById('chart').getContext('2d');
+
+    let n = parseFloat(decayLengthInput.value);
+    let k = parseFloat(exponentInput.value);
 
     const chart = new Chart(ctx, {
       type: 'scatter',
       data: {
         datasets: [{
-          data: generateData(parseFloat(decayLengthInput.value)),
+          data: generateData(n, k),
           pointRadius: 3,
         }]
       },
@@ -89,12 +97,21 @@
     });
 
     decayLengthInput.addEventListener('input', () => {
-      const n = parseFloat(decayLengthInput.value);
-      if (n > 0) {
-        chart.data.datasets[0].data = generateData(n);
+      n = parseFloat(decayLengthInput.value);
+      if (n > 0 && k > 0) {
+        chart.data.datasets[0].data = generateData(n, k);
         chart.update();
       }
     });
+
+    exponentInput.addEventListener('input', () => {
+      k = parseFloat(exponentInput.value);
+      if (n > 0 && k > 0) {
+        chart.data.datasets[0].data = generateData(n, k);
+        chart.update();
+      }
+    });
+    
   </script>
 </body>
 </html>
